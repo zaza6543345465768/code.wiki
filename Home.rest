@@ -1,1 +1,1 @@
-AnalysisException: Cannot resolve column name "col_b_vector" among (
+AnalysisException: Cannot resolve column name "col_b_vector" among (registrant_id, Work_PostalCode, Work_PostalCode2, pcd, pcd2, CTRY12NM, EER10NM, Primary_Address_City, Primary_Address_City2, col_a_token, col_a_vector)
