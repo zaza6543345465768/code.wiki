@@ -1,9 +1,16 @@
-Py4JError: An error occurred while calling o5261.approxNearestNeighbors. Trace:
-py4j.Py4JException: Method approxNearestNeighbors([class org.apache.spark.sql.Dataset, class org.apache.spark.sql.Dataset, class java.lang.Integer, class java.lang.String]) does not exist
-	at py4j.reflection.ReflectionEngine.getMethod(ReflectionEngine.java:318)
-	at py4j.reflection.ReflectionEngine.getMethod(ReflectionEngine.java:326)
-	at py4j.Gateway.invoke(Gateway.java:274)
-	at py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
-	at py4j.commands.CallCommand.execute(CallCommand.java:79)
-	at py4j.GatewayConnection.run(GatewayConnection.java:238)
-	at java.lang.Thread.run(Thread.java:750)
+AnalysisException: cannot resolve 'col_b_vector' given input columns: [r.CTRY12NM, r.EER10NM, c.Primary_Address_City, Primary_Address_City2, r.Work_PostalCode, r.Work_PostalCode2, col_a_token, col_a_vector, r.pcd, r.pcd2, r.registrant_id];
+'Project [registrant_id#90, Work_PostalCode#91, Work_PostalCode2#92, pcd#93, pcd2#94, CTRY12NM#95, EER10NM#96, Primary_Address_City#17, Primary_Address_City2#14602, col_a_token#17319, col_a_vector#17388, <lambda>(col_a_vector#17388, 'col_b_vector) AS dot_product#17451]
++- Project [registrant_id#90, Work_PostalCode#91, Work_PostalCode2#92, pcd#93, pcd2#94, CTRY12NM#95, EER10NM#96, Primary_Address_City#17, Primary_Address_City2#14602, col_a_token#17319, UDF(col_a_token#17319) AS col_a_vector#17388]
+   +- Project [registrant_id#90, Work_PostalCode#91, Work_PostalCode2#92, pcd#93, pcd2#94, CTRY12NM#95, EER10NM#96, Primary_Address_City#17, Primary_Address_City2#14602, UDF(Primary_Address_City2#14602) AS col_a_token#17319]
+      +- Project [registrant_id#90, Work_PostalCode#91, Work_PostalCode2#92, pcd#93, pcd2#94, CTRY12NM#95, EER10NM#96, Primary_Address_City#17, lower(Primary_Address_City#17) AS Primary_Address_City2#14602]
+         +- Project [registrant_id#90, Work_PostalCode#91, Work_PostalCode2#92, pcd#93, pcd2#94, CTRY12NM#95, EER10NM#96, Primary_Address_City#17]
+            +- Join LeftOuter, (registrant_id#90 = contact_id#0)
+               :- SubqueryAlias r
+               :  +- Project [registrant_id#90, Work_PostalCode#91, Work_PostalCode2#92, pcd#93, pcd2#94, CTRY12NM#95, EER10NM#96]
+               :     +- SubqueryAlias spark_catalog.default.registrantgeocodeinfofactbatch1
+               :        +- Relation default.registrantgeocodeinfofactbatch1[registrant_id#90,Work_PostalCode#91,Work_PostalCode2#92,pcd#93,pcd2#94,CTRY12NM#95,EER10NM#96] parquet
+               +- SubqueryAlias c
+                  +- Project [Contact_ID#0, Optevia_Contact_ID#2, Work_PostalCode#41, Primary_Address_City#17]
+                     +- Project [Contact_ID#0, Owner_ID#1, Optevia_Contact_ID#2, NetReg_Contact_ID#3, Salutation#4, Full_Name#5, First_Name#6, Middle_Name#7, Last_Name#8, Suffix#9, Birth_Date#10, Age#11, Email#12, Is_UK_Address#13, Primary_Address_ID#14, Address_Type_ID#15L, Primary_Address_Country#16, Primary_Address_City#17, Primary_Address_Lat#18, Primary_Address_Lon#19, Gender_ID#20L, Secondary_Address_ID#21, Renewal_For_Invitation_ID#22, Transactional_Currency_ID#23, ... 19 more fields]
+                        +- SubqueryAlias spark_catalog.regdb_daily.contacts
+                           +- Relation regdb_daily.contacts[Contact_ID#0,Owner_ID#1,Optevia_Contact_ID#2,NetReg_Contact_ID#3,Salutation#4,Full_Name#5,First_Name#6,Middle_Name#7,Last_Name#8,Suffix#9,Birth_Date#10,Age#11,Email#12,Is_UK_Address#13,Primary_Address_ID#14,Address_Type_ID#15L,Primary_Address_Country#16,Primary_Address_City#17,Primary_Address_Lat#18,Primary_Address_Lon#19,Gender_ID#20L,Secondary_Address_ID#21,Renewal_For_Invitation_ID#22,Transactional_Currency_ID#23,... 19 more fields] parquet
