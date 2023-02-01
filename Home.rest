@@ -1,1 +1,5 @@
-AnalysisException: Cannot resolve column name "col_b_vector" among (registrant_id, Work_PostalCode, Work_PostalCode2, pcd, pcd2, CTRY12NM, EER10NM, Primary_Address_City, Primary_Address_City2, col_a_token, col_a_vector)
+dff_regrandcon [registrant_id: string, Work_PostalCode: string, Work_PostalCode2: string, pcd: string, pcd2: string, CTRY12NM: string, EER10NM: string, Primary_Address_City: string, Primary_Address_City2: string]
+
+
+
+df2_postalcode[placeid: string, place20cd: string, place20nm: string, splitind: string, descnm: string, ctyhistnm: string, cty61nm: string, cty91nm: string, ctyltnm: string, ctry20nm: string, cty20cd: string, cty20nm: string, lad61nm: string, lad61desc: string, lad91nm: string, lad91desc: string, lad20cd: string, lad20nm: string, lad20desc: string, ced18cd: string, wd19cd: string, par20cd: string, hlth12cd: string, hlth12nm: string, regd20cd: string, regd20nm: string, rgn20cd: string, rgn20nm: string, npark19cd: string, npark19nm: string, bua11cd: string, pcon20cd: string, pcon20nm: string, eer20cd: string, eer20nm: string, pfa20cd: string, pfa20nm: string, gridgb1m: string, gridgb1e: string, gridgb1n: string, grid1km: string, lat: string, long: string, flag: int, place20nm2: string]
