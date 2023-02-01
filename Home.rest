@@ -1,5 +1,9 @@
-dff_regrandcon [registrant_id: string, Work_PostalCode: string, Work_PostalCode2: string, pcd: string, pcd2: string, CTRY12NM: string, EER10NM: string, Primary_Address_City: string, Primary_Address_City2: string]
-
-
-
-df2_postalcode[placeid: string, place20cd: string, place20nm: string, splitind: string, descnm: string, ctyhistnm: string, cty61nm: string, cty91nm: string, ctyltnm: string, ctry20nm: string, cty20cd: string, cty20nm: string, lad61nm: string, lad61desc: string, lad91nm: string, lad91desc: string, lad20cd: string, lad20nm: string, lad20desc: string, ced18cd: string, wd19cd: string, par20cd: string, hlth12cd: string, hlth12nm: string, regd20cd: string, regd20nm: string, rgn20cd: string, rgn20nm: string, npark19cd: string, npark19nm: string, bua11cd: string, pcon20cd: string, pcon20nm: string, eer20cd: string, eer20nm: string, pfa20cd: string, pfa20nm: string, gridgb1m: string, gridgb1e: string, gridgb1n: string, grid1km: string, lat: string, long: string, flag: int, place20nm2: string]
+Py4JError: An error occurred while calling o5261.approxNearestNeighbors. Trace:
+py4j.Py4JException: Method approxNearestNeighbors([class org.apache.spark.sql.Dataset, class org.apache.spark.sql.Dataset, class java.lang.Integer, class java.lang.String]) does not exist
+	at py4j.reflection.ReflectionEngine.getMethod(ReflectionEngine.java:318)
+	at py4j.reflection.ReflectionEngine.getMethod(ReflectionEngine.java:326)
+	at py4j.Gateway.invoke(Gateway.java:274)
+	at py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+	at py4j.commands.CallCommand.execute(CallCommand.java:79)
+	at py4j.GatewayConnection.run(GatewayConnection.java:238)
+	at java.lang.Thread.run(Thread.java:750)
