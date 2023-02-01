@@ -1,18 +1,1 @@
-from pyspark.ml import Pipeline
-from pyspark.ml.feature import StopWordsRemover, Tokenizer, NGram, HashingTF, MinHashLSH, RegexTokenizer, SQLTransformer
-
-model = Pipeline(stages=[
-    SQLTransformer(statement="SELECT *, lower(Title) lower FROM __THIS__"),
-    Tokenizer(inputCol="lower", outputCol="token"),
-    StopWordsRemover(inputCol="token", outputCol="stop"),
-    SQLTransformer(statement="SELECT *, concat_ws(' ', stop) concat FROM __THIS__"),
-    RegexTokenizer(pattern="", inputCol="concat", outputCol="char", minTokenLength=1),
-    NGram(n=2, inputCol="char", outputCol="ngram"),
-    HashingTF(inputCol="ngram", outputCol="vector"),
-    MinHashLSH(inputCol="vector", outputCol="lsh", numHashTables=3)
-]).fit(lens_ddf)
-
-result_lens = model.transform(lens_ddf)
-result_lens = result_lens.filter(F.size(F.col("ngram")) > 0)
-print(f"Example transformation ({result_lens.count()} movies left):")
-result_lens.select('movieId', 'Title', 'concat', 'char', 'ngram', 'vector', 'lsh').show(1)
+https://github.com/mielverkerken/FuzzyStringMatching/blob/master/fuzzy_string_matching.ipynb
