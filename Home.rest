@@ -1,5 +1,1 @@
-filtered_dff_regrandcon = dff_regrandcon.filter(levenshtein_udf(col("Primary_Address_City2"), col("df2_postalcode.place20nm2")) < similarity_threshold)
-
-
-
-df_joined = filtered_dff_regrandcon.alias("df1").join(broadcast(df2_postalcode), on=(col("df1.Primary_Address_City2") == col("df2_postalcode.place20nm2")))
+AnalysisException: cannot resolve 'df2_postalcode.place20nm2' given input columns
