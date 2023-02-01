@@ -1,17 +1,20 @@
-from pyspark.sql.functions import expr
-from pyspark.ml.feature import Tokenizer, NGram
+from pyspark.sql.functions import expr, split, hash
+from pyspark.ml.feature import NGram
 
 # Tokenize the columns
-df1 = df1.withColumn("col_a_tokens", expr("split(col a, ' ')"))
-df2 = df2.withColumn("col_d_tokens", expr("split(col d, ' ')"))
+df1 = df1.withColumn("col_a_tokens", split(df1["col a"], " "))
+df2 = df2.withColumn("col_d_tokens", split(df2["col d"], " "))
 
 # Apply n-grams
-df1 = df1.withColumn("col_a_ngrams", expr("ngrams(col_a_tokens, 3)"))
-df2 = df2.withColumn("col_d_ngrams", expr("ngrams(col_d_tokens, 3)"))
+ngram = NGram(n=3, inputCol="col_a_tokens", outputCol="col_a_ngrams")
+df1 = ngram.transform(df1)
+
+ngram = NGram(n=3, inputCol="col_d_tokens", outputCol="col_d_ngrams")
+df2 = ngram.transform(df2)
 
 # Compute the Jaccard similarity
-df1 = df1.withColumn("col_a_hashes", expr("hash(concat_ws(' ', col_a_ngrams))"))
-df2 = df2.withColumn("col_d_hashes", expr("hash(concat_ws(' ', col_d_ngrams))"))
+df1 = df1.withColumn("col_a_hashes", hash(expr("concat_ws(' ', col_a_ngrams)")))
+df2 = df2.withColumn("col_d_hashes", hash(expr("concat_ws(' ', col_d_ngrams)")))
 
 df_joined = df1.crossJoin(df2).where(expr("jaccard(col_a_hashes, col_d_hashes) >= 0.8"))
 
