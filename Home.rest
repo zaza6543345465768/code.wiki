@@ -1,1 +1,1 @@
-https://github.com/mielverkerken/FuzzyStringMatching/blob/master/fuzzy_string_matching.ipynb
+IllegalArgumentException: requirement failed: The input column must be array, but got string.
