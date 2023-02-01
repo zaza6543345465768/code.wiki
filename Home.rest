@@ -1,1 +1,1 @@
-Failed to execute query. Error: Column 'sub.Registration_Name' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause.
+Failed to execute query. Error: Invalid column name 'registrantdifference'.
