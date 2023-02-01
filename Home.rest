@@ -1,1 +1,1 @@
-IllegalArgumentException: requirement failed: The input column must be array, but got string.
+AnalysisException: Cannot resolve column name "col_b_vector" among (
