@@ -1,7 +1,7 @@
-from pyspark.sql.functions import udf, split, array_intersect, size, array
+from pyspark.sql.functions import udf, split, array_intersect, array
 
 # Define a user-defined function to calculate the Jaccard similarity
-jaccard = udf(lambda x, y: float(size(array_intersect(x, y))) / float(size(array(x + y))))
+jaccard = udf(lambda x, y: float(len(array_intersect(x, y))) / float(len(x) + len(y) - len(array_intersect(x, y))))
 
 # Tokenize the columns
 df1 = df1.withColumn("col_a_tokens", split(df1["col a"], " "))
