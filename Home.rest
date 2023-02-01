@@ -1,21 +1,18 @@
-from pyspark.sql.functions import udf, split, array_intersect, array
+from pyspark.ml import Pipeline
+from pyspark.ml.feature import StopWordsRemover, Tokenizer, NGram, HashingTF, MinHashLSH, RegexTokenizer, SQLTransformer
 
-# Define a user-defined function to calculate the Jaccard similarity
-jaccard = udf(lambda x, y: float(len(array_intersect(x, y))) / float(len(x) + len(y) - len(array_intersect(x, y))))
+model = Pipeline(stages=[
+    SQLTransformer(statement="SELECT *, lower(Title) lower FROM __THIS__"),
+    Tokenizer(inputCol="lower", outputCol="token"),
+    StopWordsRemover(inputCol="token", outputCol="stop"),
+    SQLTransformer(statement="SELECT *, concat_ws(' ', stop) concat FROM __THIS__"),
+    RegexTokenizer(pattern="", inputCol="concat", outputCol="char", minTokenLength=1),
+    NGram(n=2, inputCol="char", outputCol="ngram"),
+    HashingTF(inputCol="ngram", outputCol="vector"),
+    MinHashLSH(inputCol="vector", outputCol="lsh", numHashTables=3)
+]).fit(lens_ddf)
 
-# Tokenize the columns
-df1 = df1.withColumn("col_a_tokens", split(df1["col a"], " "))
-df2 = df2.withColumn("col_d_tokens", split(df2["col d"], " "))
-
-# Compute the Jaccard similarity
-df_joined = df1.crossJoin(df2).where(jaccard(df1["col_a_tokens"], df2["col_d_tokens"]) >= 0.8)
-
-# Select relevant columns and rename columns
-result = df_joined.select(
-  df1["col a"].alias("col a"),
-  df2["col d"].alias("col d"),
-  jaccard(df1["col_a_tokens"], df2["col_d_tokens"]).alias("similarity")
-)
-
-# Join the result with both dataframes to get all columns
-result = result.join(df1, on="col a").join(df2, on="col d")
+result_lens = model.transform(lens_ddf)
+result_lens = result_lens.filter(F.size(F.col("ngram")) > 0)
+print(f"Example transformation ({result_lens.count()} movies left):")
+result_lens.select('movieId', 'Title', 'concat', 'char', 'ngram', 'vector', 'lsh').show(1)
