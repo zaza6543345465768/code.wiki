@@ -1,1 +1,1 @@
-Failed to execute query. Error: Invalid column name 'registrantdifference'.
+Failed to execute query. Error: Column 'new_subquery.flag' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause.
