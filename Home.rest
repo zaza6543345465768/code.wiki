@@ -1,1 +1,1 @@
-Failed to execute query. Error: Invalid column name 'total_statuscode'.
+=$M2-1+IF(TEXT(($L2-INT($L2)),"hh.mm")="00.00",1,IF(TEXT((L2-INT($L2)),"hh.mm")-TEXT(TIME(10,0,0),"hh.mm")>3.3,1,0.5))
