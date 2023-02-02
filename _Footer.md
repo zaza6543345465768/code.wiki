@@ -1,2 +1,1 @@
-
-=IF($D7>0,"Cancelled",IF($L7=$N7,"On time",IF($L7>$N7,"Early","Later")))
+DAX comparison operations do not support comparing values of type Text with values of type Integer. Consider using the VALUE or FORMAT function to convert one of the values.
