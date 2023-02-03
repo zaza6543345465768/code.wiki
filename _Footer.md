@@ -12,3 +12,7 @@ Hearingconcludedontime? = IF(
         ), 
         "Unknown"
     )
+
+
+
+=IF($D2>0,"Cancelled",IF($L2=$N2,"On time",IF($L2>$N2,"Early","Later")))
