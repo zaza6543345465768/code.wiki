@@ -1,2 +1,5 @@
-DJoined = dff_regrandcon.crossJoin(df2_postalcode)
-matched_data=DJoined.withColumn("score",MatchUDF(F.col("Primary_Address_City2"),F.col("place20nm2")))
+df2_postalcode = df.withColumn("place20nm2", lower(trim(df.place20nm)))
+df2_postalcode = df.withColumn("place20nm2", regexp_replace(df.place20nm, "([a-z]+)(\s)([a-z]+)", "$1$3"))
+df2_postalcode = df.withColumn("place20nm2", regexp_replace("place20nm","\\s+",""))
+df2_postalcode = df.withColumn("place20nm2", regexp_replace("place20nm","'",""))
+df2_postalcode = df.withColumn("place20nm2", lower(df['place20nm']))
