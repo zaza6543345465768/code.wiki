@@ -1,2 +1,2 @@
-AnalysisException: filter expression 'df1.Primary_Address_City2' of type string is not a boolean.;
-Filter Primary_Address_City2#593: string
+DJoined = dff_regrandcon.crossJoin(df2_postalcode)
+matched_data=DJoined.withColumn("score",MatchUDF(F.col("Primary_Address_City2"),F.col("place20nm2")))
