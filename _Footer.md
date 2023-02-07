@@ -1,1 +1,2 @@
-AnalysisException: Reference 'df1.Primary_Address_City2' is ambiguous, could be: df1.Primary_Address_City2, df1.Primary_Address_City2.
+AnalysisException: filter expression 'df1.Primary_Address_City2' of type string is not a boolean.;
+Filter Primary_Address_City2#593: string
