@@ -1,1 +1,1 @@
-A function 'DATESYTD' has been used in a True/False expression that is used as a table filter expression. This is not allowed.
+A single value for column 'Dates' in table 'Calendar2' cannot be determined. This can happen when a measure formula refers to a column that contains many values without specifying an aggregation such as min, max, count, or sum to get a single result.
