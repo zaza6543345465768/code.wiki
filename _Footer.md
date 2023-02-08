@@ -1,1 +1,2 @@
-A single value for column 'Dates' in table 'Calendar2' cannot be determined. This can happen when a measure formula refers to a column that contains many values without specifying an aggregation such as min, max, count, or sum to get a single result.
+Sales MTD Previous = 
+CALCULATE( [Sales MTD], DATEADD( Calendar2[Dates], -1, DAY ) )
