@@ -1,1 +1,29 @@
-vv
+# Import Libraries
+from fuzzywuzzy import fuzz
+from pyspark.sql.functions import col, udf
+from pyspark.sql.types import StringType
+
+
+# Create Temp Views
+df1_regrandconH.createOrReplaceTempView("df1_regrandconH")
+df2_postalcodeH.createOrReplaceTempView("df2_postalcodeH")
+
+# Join
+dfjoin_home = spark.sql("SELECT df1_regrandconH.registrant_id, df1_regrandconH.Primary_Address_PostalCode ,df1_regrandconH.PostalCode,\
+ df2_postalcodeH.pcd, df2_postalcodeH.pcd2 FROM df1_regrandconH CROSS JOIN df2_postalcodeH ON df1_regrandconH.PostalCode=df2_postalcodeH.pcd2")
+
+
+
+# Apply Fuzzy Function
+def matchstring(s1,s2):
+    return fuzz.token_sort_ratio(s1,s2)
+MatchUDF = udf(matchstring,StringType())
+
+
+
+# Add columns and filter score more than 90
+dvf2 = dfjoin_home.withColumn("similarity", MatchUDF(col("PostalCode"), col("pcd2")))
+matched_data2 = dvf2.filter(dvf2.similarity < 90)
+
+display(matched_data2)
+
