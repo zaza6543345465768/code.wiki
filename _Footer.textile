@@ -1,1 +1,20 @@
-AverageValue = CALCULATE(AVERAGE(PeopleData[value]),DATESMTD('Calendar'[Dates]),PeopleData[People Operations]="Average days to hire")
+#from fuzzywuzzy import fuzzy
+from pyspark.sql.functions import udf
+from pyspark.sql.types import DoubleType,StringType
+from pyspark.sql.functions import levenshtein
+from difflib import SequenceMatcher
+
+from pyspark.sql.types import DoubleType
+from pyspark.sql.functions import col, round
+
+
+compare_strings = udf(lambda x, y: SequenceMatcher(None, x, y).ratio()*100, StringType())
+
+similarity_threshold =90.0
+matched_dataJoin2 = df1_regrandconH.join(df2_postalcodeH, df1_regrandconH.Home_PostalCode == df2_postalcodeH.pcd2) \
+    .select(df1_regrandconH.registrant_id,df1_regrandconH.Primary_Address_PostalCode,df1_regrandconH.Home_PostalCode,df2_postalcodeH.pcd \
+    ,df2_postalcodeH.pcd2\
+      ,compare_strings(df1_regrandconH.Home_PostalCode, df2_postalcodeH.pcd2).alias("similarity")) 
+    #.where(compare_strings(dff_regrandcon.Primary_Address2_City2, df2_postalcode.place20nm2) > similarity_threshold)
+matched_data2=matched_dataJoin2.withColumn("similarity",round(matched_dataJoin2.similarity.cast(DoubleType()),2))
+matched_data2=matched_data2.filter(matched_data2["similarity"] >similarity_threshold)
