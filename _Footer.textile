@@ -1,34 +1,25 @@
-Failed to execute query. Error: Cannot resolve the collation conflict between "SQL_Latin1_General_CP1_CI_AS" and "Latin1_General_100_BIN2_UTF8" in the equal to operation.
-
-
-
-
-SELECT TOP (5000) [Contact_ID]
-,[Primary_Address_PostalCode]
---,c.[Work_PostalCode]
-,[Primary_Address2_City]
-,[Primary_Address_City]
-,[result].Work_PostalCode
-,WorkCountry
-,WorkRegion
-,HomeAddressCity
-,HomeAddressPostalcode
-,HomeCountry	
-,HomeRegion	
-,HomeCountry2	
-,HomeRegion2
-
-FROM [regdb_daily].[dbo].[contacts] c
-
-full OUTER join
-
-    OPENROWSET(
-        BULK 'https://xxxx.windows.net/registrations/PostCodeLakeFact/MasterListRegistrantGEOCODINGTABparque/**',
-        FORMAT = 'PARQUET'
-    ) AS [result]
-
-on c.[Contact_ID]=[result].registrant_id
-
---WHERE WorkRegion is null and HomeRegion is  null  and address1_country='United Kingdom' and address2_country='United Kingdom' and registrant_id is not null
-
---and registrant_id='dcb3e4e6-0066-4f8f-923c-cebe675330db'
+let
+    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMjDUByIjAwMDpdhYAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [StartDate = _t]),
+    #"Added Custom" = Table.AddColumn(Source, "EndDate", each Date.From(DateTime.LocalNow())),
+    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom",{{"EndDate", type date}}),
+    #"Changed Type" = Table.TransformColumnTypes(#"Changed Type2",{{"StartDate", type date}}),
+    #"Added Custom1" = Table.AddColumn(#"Changed Type", "Dates", each {Number.From([StartDate])..Number.From([EndDate])}),
+    #"Expanded Dates" = Table.ExpandListColumn(#"Added Custom1", "Dates"),
+    #"Changed Type1" = Table.TransformColumnTypes(#"Expanded Dates",{{"Dates", type date}}),
+    #"Removed Columns1" = Table.RemoveColumns(#"Changed Type1",{"StartDate", "EndDate"}),
+    #"Added Custom2" = Table.AddColumn(#"Removed Columns1", "Year", each Date.Year([Dates])),
+    #"Added Custom3" = Table.AddColumn(#"Added Custom2", "Month", each Date.Month([Dates])),
+    #"Added Custom4" = Table.AddColumn(#"Added Custom3", "MonthName", each Date.MonthName([Dates])),
+    #"Added Custom5" = Table.AddColumn(#"Added Custom4", "ShortMonthName", each Text.Start([MonthName],3)),
+    #"Added Custom6" = Table.AddColumn(#"Added Custom5", "Quarter", each Date.QuarterOfYear([Dates])),
+    #"Changed Type3" = Table.TransformColumnTypes(#"Added Custom6",{{"Quarter", type text}}),
+    #"Added Custom7" = Table.AddColumn(#"Changed Type3", "QtrText", each "Qtr "& [Quarter]),
+    #"Changed Type4" = Table.TransformColumnTypes(#"Added Custom7",{{"Dates", type date}}),
+    #"Inserted Merged Column" = Table.AddColumn(#"Changed Type4", "Merged", each Text.Combine({Text.From([Year], "en-GB"), "_", [MonthName]}), type text),
+    #"Added Conditional Column" = Table.AddColumn(#"Inserted Merged Column", "DateFilter", each if [Merged] = "2022_December" then "Dec_2022 " else if [Merged] = "2023_January" then "Jan_2023 " else if [Merged] = "2022_November" then "Nov_2022 " else if [Merged] = "2022_October" then "Oct_2022 " else "No Data Year"),
+    #"Sorted Rows" = Table.Sort(#"Added Conditional Column",{{"Quarter", Order.Ascending}}),
+    #"Changed Type5" = Table.TransformColumnTypes(#"Sorted Rows",{{"Year", Int64.Type}, {"Month", Int64.Type}, {"MonthName", type text}, {"ShortMonthName", type text}}),
+    #"Sorted Rows1" = Table.Sort(#"Changed Type5",{{"Month", Order.Ascending}, {"MonthName", Order.Ascending}}),
+    #"Changed Type6" = Table.TransformColumnTypes(#"Sorted Rows1",{{"Quarter", Int64.Type}})
+in
+    #"Changed Type6"
