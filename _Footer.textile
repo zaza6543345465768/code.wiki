@@ -1,15 +1,16 @@
-df1RegConmp1.withColumn('Numberofmodalities',col('Art_psychotherapist').cast("int"),
-                                col('Art_therapist').cast("int"),
-                                col('Clinical_psychologist').cast("int"),
-                                col('Counselling_psychologist').cast("int"),
-                                col('Diagnostic_radiographer').cast("int"),
-                                col('Drama_therapist').cast("int"),
-                                col('Educational_psychologist').cast("int"),
-                                col('Health_psychologist').cast("int"),
-                                col('Forensic_psychologist').cast("int"),
-                                col('Music_therapist').cast("int"),
-                                col('Occupational_psychologist'),
-                                col('Orthotist').cast("int"),
-                                col('Prosthetist').cast("int"),
-                                col('Sport_and_exercise_psychologist').cast("int"),
-                                col('Therapeutic_radiographer').cast("int"))
+dfRegConmp.withColumn("Art_psychotherapist",when(dfRegConmp["Art_psychotherapist"].isNull(),lit("0")).otherwise(lit("1")))\
+                            .withColumn("Art_therapist",when(dfRegConmp["Art_therapist"].isNull(),lit("0")).otherwise(lit("1")))\
+                            .withColumn("Clinical_psychologist",when(dfRegConmp["Clinical_psychologist"].isNull(),lit("0")).otherwise(lit("1")))\
+                            .withColumn("Counselling_psychologist",when(dfRegConmp["Counselling_psychologist"].isNull(),lit("0")).otherwise(lit("1")))\
+                            .withColumn("Diagnostic_radiographer",when(dfRegConmp["Diagnostic_radiographer"].isNull(),lit("0")).otherwise(lit("1")))\
+                            .withColumn("Drama_therapist",when(dfRegConmp["Drama_therapist"].isNull(),lit("0")).otherwise(lit("1")))\
+                            .withColumn("Educational_psychologist",when(dfRegConmp["Educational_psychologist"].isNull(),lit("0")).otherwise(lit("1")))\
+                            .withColumn("Forensic_psychologist",when(dfRegConmp["Forensic_psychologist"].isNull(),lit("0")).otherwise(lit("1")))\
+                            .withColumn("Health_psychologist",when(dfRegConmp["Health_psychologist"].isNull(),lit("0")).otherwise(lit("1")))\
+                            .withColumn("Music_therapist",when(dfRegConmp["Music_therapist"].isNull(),lit("0")).otherwise(lit("1")))\
+                            .withColumn("Occupational psychologist",when(dfRegConmp["Occupational_psychologist"].isNull(),lit("0")).otherwise(lit("1")))\
+                            .withColumn("Orthotist",when(dfRegConmp["Orthotist"].isNull(),lit("0")).otherwise(lit("1")))\
+                            .withColumn("Prosthetist",when(dfRegConmp["Prosthetist"].isNull(),lit("0")).otherwise(lit("1")))\
+                            .withColumn("Sport_and_exercise_psychologist",when(dfRegConmp["Sport_and_exercise_psychologist"].isNull(),lit("0")).otherwise(lit("1")))\
+                            .withColumn("Therapeutic_radiographer",when(dfRegConmp["Therapeutic_radiographer"].isNull(),lit("0")).otherwise(lit("1")))\
+                            .drop('Registration_ID')
