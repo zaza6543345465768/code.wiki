@@ -1,1 +1,42 @@
-=$M2-1+IF(TEXT(($L2-INT($L2)),"hh.mm")="00.00",1,IF(TEXT((L2-INT($L2)),"hh.mm")-TEXT(TIME(10,0,0),"hh.mm")>3.3,1,0.5))
+from pyspark.sql.functions import array, col, concat, lit, split, when,explode
+
+edimodalitytransposed=df8SurveyresponseFnl.select('Contact_ID','Registration_Name','Art_psychotherapist', 'Art_therapist',\
+'Clinical_psychologist','Counselling_psychologist','Diagnostic_radiographer','Drama_therapist','Educational_psychologist','Forensic_psychologist'\
+,'Health_psychologist','Music_therapist','Occupational_psychologist','Orthotist','Prosthetist','Sport_and_exercise_psychologist','Therapeutic_radiographer')
+
+# Transpose the 'Prosthetist' and 'Diagnostic_radiographer' columns into a single column 'modality'
+edimodalitytransposed = edimodalitytransposed.select('Contact_ID', 'Registration_Name',
+                     concat(lit('Art_psychotherapist'), lit('_'), col('Art_psychotherapist')).alias('Art_psychotherapist'),
+                     concat(lit('Art_therapist'), lit('_'), col('Art_therapist')).alias('Art_therapist'),
+                     concat(lit('Clinical_psychologist'), lit('_'), col('Clinical_psychologist')).alias('Clinical_psychologist'),
+                     concat(lit('Counselling_psychologist'), lit('_'), col('Counselling_psychologist')).alias('Counselling_psychologist'),
+                     concat(lit('Diagnostic_radiographer'), lit('_'), col('Diagnostic_radiographer')).alias('Diagnostic_radiographer'),
+                     concat(lit('Drama_therapist'), lit('_'), col('Drama_therapist')).alias('Drama_therapist'),
+                     concat(lit('Educational_psychologist'), lit('_'), col('Educational_psychologist')).alias('Educational_psychologist'),
+                     concat(lit('Forensic_psychologist'), lit('_'), col('Forensic_psychologist')).alias('Forensic_psychologist'),
+                     concat(lit('Health_psychologist'), lit('_'), col('Health_psychologist')).alias('Health_psychologist'),
+                     concat(lit('Music_therapist'), lit('_'), col('Music_therapist')).alias('Music_therapist'),
+                     concat(lit('Occupational_psychologist'), lit('_'), col('Occupational_psychologist')).alias('Occupational_psychologist'),
+                     concat(lit('Orthotist'), lit('_'), col('Orthotist')).alias('Orthotist'),
+                     concat(lit('Prosthetist'), lit('_'), col('Prosthetist')).alias('Prosthetist'),
+                     concat(lit('Sport_and_exercise_psychologist'), lit('_'), col('Sport_and_exercise_psychologist')).alias('Sport_and_exercise_psychologist'),
+                     concat(lit('Therapeutic_radiographer'), lit('_'), col('Therapeutic_radiographer')).alias('Therapeutic_radiographer')) \
+             .select('Contact_ID', 'Registration_Name', array('Art_psychotherapist', 'Art_therapist','Clinical_psychologist'\
+             ,'Counselling_psychologist','Diagnostic_radiographer','Drama_therapist','Educational_psychologist'\
+             ,'Forensic_psychologist','Health_psychologist','Music_therapist','Occupational_psychologist',\
+             'Orthotist','Prosthetist','Sport_and_exercise_psychologist','Therapeutic_radiographer').alias('modality'))
+
+# Explode the 'modality' array column to get separate rows for each modality
+edimodalitytransposed = edimodalitytransposed.select('Contact_ID', 'Registration_Name', explode('modality').alias('modality'))
+
+# Split the 'modality' column into 'modality' and 'value' columns
+edimodalitytransposed = edimodalitytransposed.select('Contact_ID', 'Registration_Name', split('modality', '_')[0].alias('modality'),
+                     when(split('modality', '_')[1] == '1', 1).otherwise(0).alias('modality_value'))
+
+# Group by 'createdbyname', 'Registration_Name', and 'modality', and sum the 'modality_value' column
+edimodalitytransposed = edimodalitytransposed.groupBy('Contact_ID', 'Registration_Name', 'modality') \
+             .agg({'modality_value': 'sum'}) \
+             .withColumnRenamed('sum(modality_value)', 'modality_value')
+
+# Show the final DataFrame
+#dtest.show()
