@@ -1,42 +1,118 @@
-from pyspark.sql.functions import array, col, concat, lit, split, when,explode
+let
+    Source = OData.Feed("https://hcpcuk" & Environment & ".api.crm4.dynamics.com/api/data/v9.1/", null, [Implementation="2.0"]),
+    hcpcreg_applications_table = Source{[Name="hcpcreg_applications",Signature="table"]}[Data],
+    #"Removed Other Columns" = 
+        Table.SelectColumns(hcpcreg_applications_table,{"hcpcreg_furtherverification", "hcpcreg_dateonapplication2", "hcpcreg_verificationcompleteddate2", "hcpcreg_applicantdob", "hcpcreg_datetoregisterifapplicantrequested2", "hcpcreg_qualificationstartdate", "_hcpcreg_institutionid_value", "_hcpcreg_profession_value", "hcpcreg_name", "hcpcreg_pendingreason", "hcpcreg_routetaken", "hcpcreg_inappeal", "hcpcreg_previousapplicationno", "hcpcreg_isrtprequired", "hcpcreg_practicedoutsideofuk", "hcpcreg_haveyoupreviouslyapplied", "_hcpcreg_professioncycle_value", "hcpcreg_datereceivedstamped2", "_hcpcreg_applicant_value", "statuscode", "hcpcreg_isenglishfirstlanguage", "hcpcreg_rejectedreason", "hcpcreg_declarationofinfochecked", "hcpcreg_applicationid", "hcpcreg_evidenceprovided", "_hcpcreg_registrationid_value", "_createdby_value", "hcpcreg_applicationtype", "hcpcreg_declarationforftp", "statecode", "hcpcreg_processingdate", "hcpcreg_acknowledgementdate", "hcpcreg_qualificationenddate", "createdon", "hcpcreg_scrutinyfee"}),
+    #"Renamed Columns" = 
+        Table.RenameColumns(
+            #"Removed Other Columns",
+            {
+                {"hcpcreg_applicationid" , "Application ID"},
+                {"_hcpcreg_applicant_value","Contact ID"},
+                {"_hcpcreg_profession_value","Profession ID"},
+                {"_hcpcreg_professioncycle_value","Professional Cycle ID"},
+                {"_hcpcreg_registrationid_value","Registration ID"},
+                {"_hcpcreg_institutionid_value","Institution ID"},
+                {"hcpcreg_applicationtype","Application Type ID"},
+                {"hcpcreg_acknowledgementdate","Acknowledgement Date"},
+                {"hcpcreg_applicantdob","Applicant DoB"},
+               // {"hcpcreg_approvedprogrammeid""Approved programme"},
+                {"hcpcreg_name","Application Name"},
+                {"hcpcreg_dateonapplication2","Date on Application"},
+                {"hcpcreg_datereceivedstamped2","Received Stamped Date"},
+                {"hcpcreg_datetoregisterifapplicantrequested2","Date to Register (Applicant  Requested)"},
+                {"hcpcreg_declarationforftp","Declaration of FtP?"},
+                {"hcpcreg_declarationofinfochecked","Declaration of Info Signed?"},
+                {"hcpcreg_evidenceprovided","Evidence Provided?"},
+                {"hcpcreg_furtherverification","Further Verification Needed?"},
+                
+                {"hcpcreg_haveyoupreviouslyapplied","Previously Applied?"},
+                {"hcpcreg_inappeal","In Appeal?"},
+                {"hcpcreg_isenglishfirstlanguage","English First Language"},
+                {"hcpcreg_isrtprequired","RtP Required?"},
+                {"hcpcreg_pendingreason","Pending Reason"},
+                {"hcpcreg_practicedoutsideofuk","Practiced Outside of UK?"},
+                {"hcpcreg_previousapplicationno","Previous Application Number"},
+                {"hcpcreg_processingdate","Processing Date"},
+                {"hcpcreg_qualificationenddate","Qualification End Date"},
+                {"hcpcreg_qualificationstartdate","Qualification Start Date"},
+                {"hcpcreg_rejectedreason","Rejected Reason ID"},
+                {"hcpcreg_scrutinyfee", "Scrutiny Fee"},
+                {"hcpcreg_routetaken","Route Taken ID"},
+                {"hcpcreg_verificationcompleteddate2","Verification Completed Date"},
+                {"createdon","Created Date"},
+                {"_createdby_value", "Created By"},
+                {"statecode","State ID"},
+                {"statuscode","Status ID"}
 
-edimodalitytransposed=df8SurveyresponseFnl.select('Contact_ID','Registration_Name','Art_psychotherapist', 'Art_therapist',\
-'Clinical_psychologist','Counselling_psychologist','Diagnostic_radiographer','Drama_therapist','Educational_psychologist','Forensic_psychologist'\
-,'Health_psychologist','Music_therapist','Occupational_psychologist','Orthotist','Prosthetist','Sport_and_exercise_psychologist','Therapeutic_radiographer')
+            }
+        ),
+    #"Added Custom" = Table.AddColumn(#"Renamed Columns", "New or Non-Graduate", each if 
+[Qualification End Date] = null or [Date on Application]= null or [Received Stamped Date] = null then "" 
+else 
+if [Qualification End Date] > Date.AddYears([Received Stamped Date],-2) then "New Graduate" 
+                else "Non-Graduate"),
 
-# Transpose the 'Prosthetist' and 'Diagnostic_radiographer' columns into a single column 'modality'
-edimodalitytransposed = edimodalitytransposed.select('Contact_ID', 'Registration_Name',
-                     concat(lit('Art_psychotherapist'), lit('_'), col('Art_psychotherapist')).alias('Art_psychotherapist'),
-                     concat(lit('Art_therapist'), lit('_'), col('Art_therapist')).alias('Art_therapist'),
-                     concat(lit('Clinical_psychologist'), lit('_'), col('Clinical_psychologist')).alias('Clinical_psychologist'),
-                     concat(lit('Counselling_psychologist'), lit('_'), col('Counselling_psychologist')).alias('Counselling_psychologist'),
-                     concat(lit('Diagnostic_radiographer'), lit('_'), col('Diagnostic_radiographer')).alias('Diagnostic_radiographer'),
-                     concat(lit('Drama_therapist'), lit('_'), col('Drama_therapist')).alias('Drama_therapist'),
-                     concat(lit('Educational_psychologist'), lit('_'), col('Educational_psychologist')).alias('Educational_psychologist'),
-                     concat(lit('Forensic_psychologist'), lit('_'), col('Forensic_psychologist')).alias('Forensic_psychologist'),
-                     concat(lit('Health_psychologist'), lit('_'), col('Health_psychologist')).alias('Health_psychologist'),
-                     concat(lit('Music_therapist'), lit('_'), col('Music_therapist')).alias('Music_therapist'),
-                     concat(lit('Occupational_psychologist'), lit('_'), col('Occupational_psychologist')).alias('Occupational_psychologist'),
-                     concat(lit('Orthotist'), lit('_'), col('Orthotist')).alias('Orthotist'),
-                     concat(lit('Prosthetist'), lit('_'), col('Prosthetist')).alias('Prosthetist'),
-                     concat(lit('Sport_and_exercise_psychologist'), lit('_'), col('Sport_and_exercise_psychologist')).alias('Sport_and_exercise_psychologist'),
-                     concat(lit('Therapeutic_radiographer'), lit('_'), col('Therapeutic_radiographer')).alias('Therapeutic_radiographer')) \
-             .select('Contact_ID', 'Registration_Name', array('Art_psychotherapist', 'Art_therapist','Clinical_psychologist'\
-             ,'Counselling_psychologist','Diagnostic_radiographer','Drama_therapist','Educational_psychologist'\
-             ,'Forensic_psychologist','Health_psychologist','Music_therapist','Occupational_psychologist',\
-             'Orthotist','Prosthetist','Sport_and_exercise_psychologist','Therapeutic_radiographer').alias('modality'))
+    #"Reordered Columns" = Table.ReorderColumns(#"Added Custom",{
+        "Application ID",
+        "Contact ID",
+        "Profession ID",
 
-# Explode the 'modality' array column to get separate rows for each modality
-edimodalitytransposed = edimodalitytransposed.select('Contact_ID', 'Registration_Name', explode('modality').alias('modality'))
+        "Professional Cycle ID",
+        "Registration ID",
+        "Institution ID",
+        "Application Type ID",
+        "Acknowledgement Date",
+        "Applicant DoB",
+    //  "Approved programme",
+        "Application Name",
 
-# Split the 'modality' column into 'modality' and 'value' columns
-edimodalitytransposed = edimodalitytransposed.select('Contact_ID', 'Registration_Name', split('modality', '_')[0].alias('modality'),
-                     when(split('modality', '_')[1] == '1', 1).otherwise(0).alias('modality_value'))
+        "Date on Application",
+        "Received Stamped Date",
+        "Date to Register (Applicant  Requested)",
+        "Declaration of FtP?",
+        "Declaration of Info Signed?",
+        "Evidence Provided?",
+        "Further Verification Needed?",
+        "Previously Applied?",
+        "In Appeal?",
+        "English First Language",
+        "RtP Required?",
+        "Pending Reason",
+        "Practiced Outside of UK?",
+        "Previous Application Number",
+        "Processing Date",
+        "Qualification End Date",
+        "Qualification Start Date",
+        "Rejected Reason ID",
+        "Scrutiny Fee",
+        "Route Taken ID",
+        "Verification Completed Date",
+        "Created Date",
+        "Created By",
+        "State ID",
+        "Status ID"
 
-# Group by 'createdbyname', 'Registration_Name', and 'modality', and sum the 'modality_value' column
-edimodalitytransposed = edimodalitytransposed.groupBy('Contact_ID', 'Registration_Name', 'modality') \
-             .agg({'modality_value': 'sum'}) \
-             .withColumnRenamed('sum(modality_value)', 'modality_value')
-
-# Show the final DataFrame
-#dtest.show()
+}),
+    #"Changed Type" = Table.TransformColumnTypes(#"Reordered Columns",{
+        {"Date on Application", type date}, 
+        {"Verification Completed Date", type date}, 
+        {"Applicant DoB", type date}, 
+        {"Created Date", type date}, 
+        {"Received Stamped Date", type date}, 
+        {"Qualification Start Date", type date}, 
+        {"Qualification End Date", type date}, 
+        {"Date to Register (Applicant  Requested)", type date}}),
+    #"Split Column by Delimiter" = Table.SplitColumn(Table.TransformColumnTypes(#"Changed Type", {{"Acknowledgement Date", type text}}, "en-GB"), "Acknowledgement Date", Splitter.SplitTextByEachDelimiter({" "}, QuoteStyle.None, false), {"Acknowledgement Date.1", "Acknowledgement Date.2"}),
+    #"Changed Type1" = Table.TransformColumnTypes(#"Split Column by Delimiter",{{"Acknowledgement Date.1", type date}, {"Acknowledgement Date.2", type text}}),
+    #"Renamed Columns1" = Table.RenameColumns(#"Changed Type1",{{"Acknowledgement Date.2", "Acknowledgement Time"}}),
+    #"Split Column by Delimiter1" = Table.SplitColumn(Table.TransformColumnTypes(#"Renamed Columns1", {{"Processing Date", type text}}, "en-GB"), "Processing Date", Splitter.SplitTextByEachDelimiter({" "}, QuoteStyle.None, false), {"Processing Date.1", "Processing Date.2"}),
+    #"Changed Type2" = Table.TransformColumnTypes(#"Split Column by Delimiter1",{{"Processing Date.1", type date}, {"Processing Date.2", type time}}),
+    #"Renamed Columns2" = Table.RenameColumns(#"Changed Type2",{
+        {"Processing Date.2", "Processing Time"}, 
+        {"Processing Date.1", "Processing Date"}, 
+        {"Acknowledgement Date.1", "Acknowledgement Date"} 
+        } ),
+    #"Added Custom1" = Table.AddColumn(#"Renamed Columns2", "Custom", each Table.SelectColumns(Table.NestedJoin(Applications,{"Contact ID"},Addresses,{"Parent ID"}),{"Parent ID"}){0}[Parent ID])
+in
+    #"Added Custom1"
