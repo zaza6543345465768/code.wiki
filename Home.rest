@@ -1,15 +1,16 @@
-from pyspark.sql.functions import when, col
-
-# Define the conditions for the new column
-condition_uk = (col("WorkCountry") == "unknown") & col("addressWorkCountry").isin(["Wales", "England", "United Kingdom","United Kingdom", "Northern Ireland","Scotland"])
-condition_ukoverseas = (col("WorkCountry") == "unknown") & col("addressWorkCountry").isin(["Grand Cayman","Falkland Islands","Gibraltar","British Virgin Islands","Guernsey","Jersey",\
-"St Helena, South Atlantic Ocean","Isle of Man","Virgin Islands"])
-condition_overseas = (col("WorkCountry") == "unknown") & ~(col("addressWorkCountry").isin(["Wales", "England", "United Kingdom","Scotland", "Northern Ireland"])) 
-
-# Apply the conditions to create the new column
-dftest = dfGeocodeFnlPip5.withColumn("UnknownGroup", 
-                   when(condition_uk, "UK")
-                   .when(condition_ukoverseas, "UK_Overseas_Territory")
-                   .when(condition_overseas, "Overseas")
-                   .otherwise(None)  # Replace with any default value if desired
-                  )
+timetooltips = 
+VAR Minutes = SUM('TechData2'[Value])
+VAR Days = INT(Minutes / 1440)
+VAR Hours = INT((Minutes - (Days * 1440)) / 60)
+VAR Minutes_Remaining = MOD(Minutes, 60)
+RETURN
+    SWITCH (
+        TRUE (),
+        Days >= 7, INT(Days / 7) & "wks, " & INT(MOD(Days, 7)) & "days,",
+        Days > 1, Days & "days,",
+        Days = 1, "1day,",
+        Days = 0, "",
+        TRUE (), ""
+    ) & 
+    IF(Hours > 0, FORMAT(Hours, "0") & "hrs,", "") &
+    FORMAT(Minutes_Remaining, "0") & "mins"
