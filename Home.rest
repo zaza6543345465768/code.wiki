@@ -1,16 +1,12 @@
-timetooltips = 
-VAR Minutes = SUM('TechData2'[Value])
-VAR Days = INT(Minutes / 1440)
-VAR Hours = INT((Minutes - (Days * 1440)) / 60)
-VAR Minutes_Remaining = MOD(Minutes, 60)
-RETURN
-    SWITCH (
-        TRUE (),
-        Days >= 7, INT(Days / 7) & "wks, " & INT(MOD(Days, 7)) & "days,",
-        Days > 1, Days & "days,",
-        Days = 1, "1day,",
-        Days = 0, "",
-        TRUE (), ""
-    ) & 
-    IF(Hours > 0, FORMAT(Hours, "0") & "hrs,", "") &
-    FORMAT(Minutes_Remaining, "0") & "mins"
+Switch Background Color = 
+ SWITCH(
+     TRUE(),
+    NOT(ISBLANK([Current Month Value])) && ISBLANK([Previous Month Value]), "White",
+NOT(ISBLANK([Previous Month Value])) && ISBLANK([Current Month Value]), "White",
+     [Current Month Value]>[Previous Month Value],"Green",
+     [Current Month Value]<[Previous Month Value],"Red",
+     [Current Month Value]=[Previous Month Value],"Green",
+     "TrafficLowLight"
+ )
+
+
