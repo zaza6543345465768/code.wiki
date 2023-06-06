@@ -1,12 +1,15 @@
-Switch Background Color = 
- SWITCH(
-     TRUE(),
-    NOT(ISBLANK([Current Month Value])) && ISBLANK([Previous Month Value]), "White",
-NOT(ISBLANK([Previous Month Value])) && ISBLANK([Current Month Value]), "White",
-     [Current Month Value]>[Previous Month Value],"Green",
-     [Current Month Value]<[Previous Month Value],"Red",
-     [Current Month Value]=[Previous Month Value],"Green",
-     "TrafficLowLight"
- )
-
+PeoCurrent Value Reformatted = 
+    VAR CurrentColumn = SELECTEDVALUE(PeopleData[People Operations])
+    VAR PreviousValue = [Current Month Value]
+RETURN 
+    IF(CurrentColumn = "Vacancy rate (%)", FORMAT(PreviousValue +0,"") & "%", 
+     IF(CurrentColumn = "Voluntary turnover rate (%)", FORMAT(PreviousValue +0,0.0,"") & "%",
+     IF(CurrentColumn = "Employee Satisfaction Score (pulse survey)", FORMAT(PreviousValue *100,"") & "%",
+      IF(CurrentColumn = "FTC staff", FORMAT(PreviousValue +0,0.0,""),
+      IF(CurrentColumn = "Internal offers made", FORMAT(PreviousValue +0,0.0,""),
+      IF(CurrentColumn = "Number of campaigns", FORMAT(PreviousValue +0,0.0,""),
+       IF(CurrentColumn = "Employee relations cases", FORMAT(PreviousValue +0,0.0,""),
+      IF(CurrentColumn = "Permanent staff", FORMAT(PreviousValue +0,0.0,""),
+      IF(CurrentColumn = "Agency staff", FORMAT(PreviousValue +0,0.0,""),
+    IF(CurrentColumn = "Average days to hire", FORMAT(PreviousValue +0,""), BLANK()))))))))))
 
