@@ -1,7 +1,13 @@
-FinCurrents Value Reformatted = 
-    VAR CurrentColumn = SELECTEDVALUE(FinanceData[Finance Operation])
-    VAR PreviousValue = [FinCurrent Month Value]
+EstCurrents Value Reformatted = 
+    VAR CurrentColumn = SELECTEDVALUE(EstatesData[Estate Operation])
+    VAR PreviousValue = [EstCurrent Month Value]
 RETURN 
-    IF(CurrentColumn = "Forecast surplus/defecit", FORMAT(PreviousValue/1000,"") & "k", 
-    IF(CurrentColumn = "Procurement cost efficiencies", FORMAT(PreviousValue/1000 ,"") & "k", 
-    IF(CurrentColumn = "Invoices paid on time", FORMAT(PreviousValue, "0%"), BLANK())))
+    IF(CurrentColumn = "CO2 emissions", "N/A", 
+    IF(CurrentColumn = "Sustainability measure 2", "N/A", 
+    IF(CurrentColumn = "Sustainability measure 3", "N/A", 
+    IF(CurrentColumn = "H+S incidents", FORMAT(PreviousValue +0,"") & "", 
+    IF(CurrentColumn = "DSE reimbursements (ytd)", FORMAT(PreviousValue +0,"") & "", 
+    IF(CurrentColumn = "DSE assessments (pcm)", FORMAT(PreviousValue +0,"") & "", 
+    IF(CurrentColumn = "Hearings utilisation", FORMAT(PreviousValue * 100,"") & "%",
+     IF(CurrentColumn = "Desk utilisation", FORMAT(PreviousValue * 100,"") & "%",
+    IF(CurrentColumn = "Office attendances", FORMAT(PreviousValue +0,""), BLANK())))))))))
