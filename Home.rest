@@ -1,28 +1,361 @@
-Msg 102, Level 15, State 1, Line 1
-Incorrect syntax near 'dbo'.
-Msg 102, Level 15, State 1, Line 3
-Incorrect syntax near 'dbo'.
-Msg 102, Level 15, State 1, Line 1
-Incorrect syntax near 'dbo'.
-Msg 102, Level 15, State 1, Line 1
-Incorrect syntax near 'dbo'.
-Msg 103, Level 15, State 4, Line 1
-The identifier that starts with 'Entitlement_for_Application] As
+DROP VIEW IF EXISTS Qualification
+DROP VIEW IF EXISTS Contacts
+DROP VIEW IF EXISTS Applications
+DROP VIEW IF EXISTS Registrations
+DROP VIEW IF EXISTS Renewals
+DROP VIEW IF EXISTS Entitlement_Professions
+DROP VIEW IF EXISTS Modalities
+DROP VIEW IF EXISTS Registration_Entitlement_Pivot
+DROP VIEW IF EXISTS Registration_Modality_Pivot
+DROP VIEW IF EXISTS Entitlement_for_Application
+DROP VIEW IF EXISTS Modality_Profession
+DROP VIEW IF EXISTS Professions
+
+GO
+
+CREATE OR Alter  PROCEDURE Usp_hee_vw_procdb
+    AS
+EXEC ('CREATE OR ALTER [dbo].[Registrations] AS
+SELECT 
+		[Id],
+	    hcpcreg_firstregistrationdate AS [First_Registration_Date], 
+        hcpcreg_ftpstatus AS [FtP_Status_ID], 
+        hcpcreg_isunderinvestigation AS [Is_Under_Investigation], 
+		optevia_registrant AS [Registrant_ID],
+        optevia_name AS [Registration_Name],
+        hcpcreg_regstatus AS [Registration_Status_ID],
+        optevia_profession AS [Profession_ID], 
+        optevia_professioncycle AS [Professional_Cycle_ID], 
+        optevia_registrationid AS [Registration_ID], 
+        statuscode AS [StatusCode], 
+        hcpcreg_dateregisteredto AS [Date_Registered_To], 
+        hcpcreg_dateregisteredfrom AS [Date_Registered_From], 
+        hcpcreg_dateregistered AS [Date_Registered], 
+        hcpcreg_datederegistered AS [Date_Deregistered], 
+        hcpcreg_balance AS [Balance],
+        hcpcreg_applicationid AS [Application_ID],
+        createdon AS [Created_Date],
+        createdby AS [Created_By]
+ FROM [dataverse_hcpcprod2_orga9a943ae].[dbo].[optevia_registration_partitioned]')
+
+
+EXEC ('
+
+CREATE OR ALTER [dbo].[Contacts] AS
+SELECT  
+contactid AS [Contact_ID], 
+ownerid AS [Owner_ID],
+optevia_contactid AS [Optevia_Contact_ID], 
+optevia_netregcontactid AS [NetReg_Contact_ID], 
+salutation AS [Salutation],
+fullname AS [Full_Name],
+firstname AS [First_Name], 
+middlename AS [Middle_Name], 
+lastname AS [Last_Name], 
+suffix AS [Suffix],
+birthdate AS [Birth_Date],
+DATEDIFF(year,birthdate,GETDATE()) AS Age,
+emailaddress1 AS [Email], 
+hcpcreg_isukaddress AS [Is_UK_Address], 
+address1_addressid AS [Primary_Address_ID], 
+address1_addresstypecode AS [Address_Type_ID],
+address1_country AS [Primary_Address_Country],
+address1_city AS [Primary_Address_City], 
+address1_latitude AS [Primary_Address_Lat],
+address1_longitude AS [Primary_Address_Lon],
+gendercode AS [Gender_ID], 
+address2_addressid AS [Secondary_Address_ID],
+hcpcreg_renewalforinvitationid_entitytype AS [Renewal_For_Invitation_ID],
+transactioncurrencyid AS [Transactional_Currency_ID],
+optevia_scheduledassessor AS [Scheduled_Assessor],
+optevia_facetofacepreference AS [Face_to_face_Preference], 
+optevia_employercompany AS [Employer_Company], 
+optevia_correspondencepreference AS [Correspondence_Preference],
+optevia_phonepreference AS [Phone_Preference],
+hcpcreg_deatchcert AS [Death_Cert_ID], 
+statuscode AS [Status_ID],
+statecode AS [State_ID],
+address1_postofficebox AS [Primary_Address_POBox],
+address1_line1 AS [Primary_Address_Line1],
+address1_county AS [Primary_Address_County], 
+address1_line2 AS [Primary_Address_Line2], 
+address1_composite AS [Primary_Address_Composite],
+address1_telephone1 AS [Primary_Address1_Telephone1],
+address1_line3 AS [Primary_Address_Line3], 
+address1_name AS [Primary_Address_Name],
+address1_postalcode AS [Primary_Address_PostalCode],
+address2_postalcode AS [Work_PostalCode],
+hcpcreg_contactsnationalityidname AS Nationality  FROM [dataverse_hcpcprod2_orga9a943ae].[dbo].[contact_partitioned]')
+
+EXEC ('CREATE OR ALTER  [dbo].[Applications] AS
+SELECT 
+                lower(hcpcreg_applicationid) AS [Application_ID],
+                hcpcreg_applicant AS [Contact_ID],
+                lower(hcpcreg_profession) AS [Profession_ID],
+                lower(hcpcreg_professioncycle) AS [Professional_Cycle_ID],
+                lower(hcpcreg_registrationid) AS [Registration_ID],
+                lower(hcpcreg_institutionid) AS [Institution_ID],
+                hcpcreg_applicationtype AS [Application_Type_ID],
+                hcpcreg_acknowledgementdate AS [Acknowledgement_Date],
+                hcpcreg_applicantdob AS [Applicant_DoB],
+                hcpcreg_approvedprogrammeid AS [Approved_Programme],
+                hcpcreg_name AS [Application_Name],
+                hcpcreg_dateonapplication2 AS [Date_on_Application],
+                hcpcreg_datereceivedstamped2 AS [Received_Stamped_Date],
+                hcpcreg_datetoregisterifapplicantrequested2 AS [Date_to_Register_Applicant_Requested],
+                hcpcreg_declarationforftp AS [Declaration_of_FtP?],
+                hcpcreg_declarationofinfochecked AS [Declaration_of_Info_Signed?],
+                hcpcreg_evidenceprovided AS [Evidence_Provided?],
+                hcpcreg_furtherverification AS [Further_Verification_Needed?],
+                hcpcreg_haveyoupreviouslyapplied AS [Previously_Applied?],
+                hcpcreg_inappeal AS [In_Appeal?],
+                hcpcreg_isenglishfirstlanguage AS [English_First_Language],
+                hcpcreg_isrtprequired AS [RtP_Required?],
+                hcpcreg_pendingreason AS [Pending_Reason],
+                hcpcreg_practicedoutsideofuk AS [Practiced_Outside_of_UK?],
+                hcpcreg_previousapplicationno AS [Previous_Application_Number],
+                hcpcreg_processingdate AS [Processing_Date],
+                hcpcreg_qualificationenddate AS [Qualification_End_Date],
+                hcpcreg_qualificationstartdate AS [Qualification_Start_Date],
+                hcpcreg_rejectedreason AS [Rejected_Reason_ID],
+                hcpcreg_scrutinyfee AS [Scrutiny_Fee],
+                hcpcreg_routetaken AS [Route_Taken_ID],
+                hcpcreg_verificationcompleteddate2 AS [Verification_Completed_Date],
+                createdon AS [Created_Date],
+                createdby AS [Created_By],
+                statecode AS [State_ID],
+                statuscode AS [Status_ID],
+				[hcpcreg_institutionidname] AS [Institution_Name] FROM [dataverse_hcpcprod2_orga9a943ae].[dbo].[hcpcreg_application_partitioned]')
+
+
+EXEC ('CREATE OR ALTER [dbo].[Renewals] AS
+SELECT
+        hcpcreg_professiond AS [Profession_ID], 
+        hcpcreg_renewaldate AS [Renewal_Date], 
+        optevia_registrationid AS [Registration_ID], 
+        optevia_daterenewed AS [Renewed_Date], 
+        optevia_name AS [Renewal_Name],
+        optevia_renewalid AS [Renewal_ID], 
+        hcpcreg_renewalcycleid AS [Renewal_Cycle_ID],
+        optevia_cycleid AS [Cycle_ID],
+        hcpcreg_registrantid AS [Registrant_ID],
+        hcpcreg_renewaldeadlinedate AS [Renewal_Deadliine_Date],
+        hcpcreg_cycleend AS [Cycle_End_Date],
+        hcpcreg_cyclestart AS [Cycle_Start_Date],
+        hcpcreg_nextprofessionalcyclestartdate AS [Next_Cycle_Start_Date], 
+        hcpcreg_nextprofessionalcycleenddate AS [Next_Cycle_End_Date],
+        hcpcreg_creationmethod AS [Creation_Method_ID],
+        hcpcreg_rtpflag AS [RtP_Flag],
+        createdon AS [Created_Date],
+        createdbyname AS [Created_By],
+        statuscode AS [Renewal_Status_ID],
+        statecode AS [Renewal_State_ID]
+		FROM [dataverse_hcpcprod2_orga9a943ae].[dbo].[optevia_renewal_partitioned]')
+
+EXEC ('CREATE OR ALTER   VIEW [dbo].[Entitlement_Professions] AS
+SELECT 
+	   hcpcreg_hcpcentitlementforprofessionid AS Entitlement_of_Profession_ID,
+	   hcpcreg_hcpcentitlementid AS Entitlement_ID,
+	   hcpcreg_professionid AS Profession_ID,
+	   hcpcreg_name AS Entitlement_Profession_Name,
+     hcpcreg_professionidname AS profession_Name,
+     hcpcreg_hcpcentitlementidname AS Entitlement_Name,
+	   statuscode AS Status_ID,
+	   statecode AS State_ID
+      FROM [dataverse_hcpcprod2_orga9a943ae].[dbo].[hcpcreg_hcpcentitlementforprofession_partitioned]')
+
+
+
+EXEC ('CREATE OR ALTER   VIEW [dbo].[Entitlement_for_Application]] As
 
 SELECT 
  hcpcreg_registration AS Registration_ID 
 ,hcpcreg_applicationid AS Application_ID
-,hcp' is too long. Maximum length is 128.
-Msg 117, Level 15, State 1, Line 10
-The object name 'dbo.Entitlement_for_Application] As
+,hcpcreg_entitlementforprofessionid AS EntitlementforProfessionid
+,hcpcreg_hcpcentitlementforapplicationid AS EntitlemenforApplicationid
+,hcpcreg_entitlementforprofessionidname AS EntitlemenforProfessionName
+,hcpcreg_professionidname  AS Profession_Name
+ FROM [dataverse_hcpcprod2_orga9a943ae].[dbo].[hcpcreg_hcpcentitlementforapplication_partitioned]
+ ')
+
+
+
+
+EXEC ('CREATE OR ALTER  VIEW [dbo].[Modalities] AS
+SELECT 
+	    optevia_modalityid AS Modality_ID, 
+        hcpcreg_professionid AS Profession_ID, 
+        optevia_name AS Modality_Name, 
+        hcpcreg_educationid AS Education_ID, 
+        statuscode AS Status_ID, 
+        statecode AS State_ID
+      FROM [dataverse_hcpcprod2_orga9a943ae].[dbo].[optevia_modality_partitioned]')
+
+
+
+
+EXEC ('CREATE OR ALTER  VIEW [dbo].[Modality_Profession] 
+AS
+ SELECT 
+ hcpcreg_professionid AS Profession_ID
+,hcpcreg_modalityid AS Modality_ID
+,hcpcreg_registration AS Registration_ID
+,hcpcreg_applicationid AS Application_ID
+,hcpcreg_applicationidname AS Application_ID_Name
+,hcpcreg_hcpcmodalityandprofessionid AS ModalityandProfession_ID
+,hcpcreg_modalityidname AS Modality_Name
+,hcpcreg_registrationname AS Registration_Name
+,hcpcreg_professionidname AS Profession_Name
+ FROM [dataverse_hcpcprod2_orga9a943ae].[dbo].[hcpcreg_hcpcmodalityandprofession]
+ ')
+
+
+
+
+EXEC ('CREATE OR ALTER  VIEW [dbo].[Profession] AS 
+SELECT 
+ [Id] AS [Profession_ID]
+,[optevia_professioncode] AS [Profession_Code]
+,[optevia_name] AS [Profession_Name]
+,[statuscode] AS [Profession_Status_Code]
+ FROM [dataverse_hcpcprod2_orga9a943ae].[dbo].[optevia_profession]
+  ') 
+
+
+
+
+EXEC('
+
+CREATE OR ALTER [dbo].[Qualification]
+AS
 
 SELECT 
- hcpcreg_registration AS Registration_ID 
-,hcpcreg_applicationid AS Application_ID
-,hcp.dbo.hcpcreg_hcpcentitlementforapplication_partitioned' contains more than the maximum number of prefixes. The maximum is 2.
-Msg 2714, Level 16, State 3, Procedure Qualification, Line 3 [Batch Start Line 0]
-There is already an object named 'Qualification' in the database.
-Msg 2714, Level 16, State 3, Procedure Registration_Entitlement_Pivot, Line 2 [Batch Start Line 0]
-There is already an object named 'Registration_Entitlement_Pivot' in the database.
-Msg 2714, Level 16, State 3, Procedure Registration_Modality_Pivot, Line 1 [Batch Start Line 0]
-There is already an object named 'Registration_Modality_Pivot' in the database.
+		[Application_Id],  
+	STRING_AGG([Qualification_Name],'' | '') AS [Qualification_Name],
+	STRING_AGG(replace([Institution_Name],''"'',''''),'' | '') AS Institution_Name
+	
+	
+FROM 
+ (
+
+SELECT 
+	[hcpcreg_application] AS [Application_Id],
+	STRING_AGG([hcpcreg_qualificationname],'' | '') AS [Qualification_Name],
+	STRING_AGG(replace([hcpcreg_educationalinstitutionnameaddress],''"'',''''),'' | '') AS Institution_Name
+	
+ FROM  [dataverse_hcpcprod2_orga9a943ae].[dbo].[hcpcreg_applicationevidence_partitioned]
+	WHERE [hcpcreg_qualificationname] IS NOT NULL
+	GROUP BY [hcpcreg_application]
+
+UNION ALL
+
+	SELECT 
+	[hcpcreg_applicationid] AS [Application_Id],
+	STRING_AGG([hcpcreg_approvedprogrammeidname],'' | '') AS [Qualification_Name],
+	STRING_AGG(
+			replace(
+					CASE WHEN [hcpcreg_institutionidname]=''Historical Programme'' 
+					THEN [hcpcreg_othereducationprovider] 
+					ELSE [hcpcreg_institutionidname] END
+					,''"'','''')
+				,'' | '') AS Institution_Name
+	
+ FROM  [dataverse_hcpcprod2_orga9a943ae].[dbo].[hcpcreg_application_partitioned]
+	WHERE [hcpcreg_approvedprogrammeidname] IS NOT NULL
+	GROUP BY [hcpcreg_applicationid]
+
+	) t
+
+	Group by [Application_Id]
+ ') 
+
+
+
+EXEC('
+CREATE OR ALTER [dbo].[Registration_Entitlement_Pivot] AS
+SELECT 
+Registration_Id
+,CASE WHEN [Supplementary prescribing] = 1 THEN ''True'' ELSE ''False'' END AS Supplementary_Prescribing
+,CASE WHEN [Independent prescribing] = 1 THEN ''True'' ELSE ''False'' END AS Independent_Prescribing
+,CASE WHEN [Prescription only medicines – administration] = 1 THEN ''True''  ELSE ''False'' END AS Prescription_only_medicines_Aministration
+,CASE WHEN [Medical Exemption] = 1 THEN ''True'' ELSE ''False'' END AS Medical_Exemption
+,CASE WHEN [Prescription only medicines – sale / supply] = 1 THEN ''True''  ELSE ''False'' END AS [Prescription_only_medicines_sale/Supply]
+,CASE WHEN [Podiatric Surgery] = 1 THEN ''True'' ELSE ''False'' END AS Podiatric_Surgery
+FROM
+(
+SELECT DISTINCT A.[hcpcreg_registration] AS Registration_Id,A.hcpcreg_registration_entitytype,P.[hcpcreg_hcpcentitlementidname]
+FROM
+[dataverse_hcpcprod2_orga9a943ae].[dbo].[hcpcreg_hcpcentitlementforapplication_partitioned] AS A
+JOIN 
+[dataverse_hcpcprod2_orga9a943ae].[dbo].[hcpcreg_hcpcentitlementforprofession_partitioned] AS P
+ON A.hcpcreg_entitlementforprofessionid = P.hcpcreg_hcpcentitlementforprofessionid
+WHERE A.[hcpcreg_registration] IS NOT NULL
+)P
+PIVOT
+(
+COUNT(hcpcreg_registration_entitytype)
+FOR
+[hcpcreg_hcpcentitlementidname]  IN
+(
+ [Supplementary prescribing]
+,[Independent prescribing]
+,[Prescription only medicines – administration]
+,[Medical Exemption]
+,[Prescription only medicines – sale / supply]
+,[Podiatric Surgery]
+)
+
+) AS PT')
+
+
+EXEC(' CREATE OR ALTER [dbo].[Registration_Modality_Pivot] AS
+SELECT 
+Registration_Id,
+ CASE WHEN [Art psychotherapist]=1 THEN ''True''ELSE ''False'' END AS Art_Psychotherapist
+,CASE WHEN [Art therapist]=1 THEN ''True'' ELSE ''False'' END AS  Art_Therapist
+,CASE WHEN [Clinical psychologist]=1 THEN ''True'' ELSE ''False'' END AS Clinical_Psychologist
+,CASE WHEN [Counselling psychologist]=1 THEN ''True'' ELSE ''False'' END AS  Counselling_Psychologist
+,CASE WHEN [Diagnostic radiographer]=1 THEN ''True'' ELSE ''False'' END AS  Diagnostic_Radiographer
+,CASE WHEN [Drama therapist]=1 THEN ''True'' ELSE ''False'' END AS  Drama_Therapist
+,CASE WHEN [Educational psychologist]=1 THEN ''True'' ELSE ''False'' END AS  Educational_Psychologist
+,CASE WHEN [Forensic psychologist]=1 THEN ''True'' ELSE ''False'' END AS  Forensic_Psychologist
+,CASE WHEN [Health psychologist]=1 THEN ''True'' ELSE ''False'' END AS  Health_Psychologist
+,CASE WHEN [Music therapist]=1 THEN ''True'' ELSE ''False'' END AS  Music_Therapist
+,CASE WHEN [Occupational psychologist]=1 THEN ''True'' ELSE ''False'' END AS  Occupational_Psychologist
+,CASE WHEN [Orthotist]=1 THEN ''True'' ELSE ''False'' END AS  Orthotist
+,CASE WHEN [Prosthetist]=1 THEN ''True'' ELSE ''False''END AS Prosthetist
+,CASE WHEN [Sport and exercise psychologist]=1 THEN ''True'' ELSE ''False'' END AS Sport_and_Exercise_Psychologist
+,CASE WHEN [Therapeutic radiographer]=1 THEN ''True'' ELSE ''False'' END AS Therapeutic_Radiographer
+
+FROM
+(SELECT DISTINCT
+hcpcreg_registration AS Registration_Id,[hcpcreg_modalityidname],hcpcreg_registration_entitytype
+FROM [dataverse_hcpcprod2_orga9a943ae].[dbo].[hcpcreg_hcpcmodalityandprofession_partitioned] WHERE hcpcreg_registration IS NOT NULL)P
+PIVOT
+(
+COUNT(hcpcreg_registration_entitytype)
+FOR [hcpcreg_modalityidname] IN 
+(
+[Art psychotherapist]
+,[Art therapist] 
+,[Clinical psychologist] 
+,[Counselling psychologist] 
+,[Diagnostic radiographer] 
+,[Drama therapist] 
+,[Educational psychologist]
+,[Forensic psychologist]
+,[Health psychologist] 
+,[Music therapist] 
+,[Occupational psychologist] 
+,[Orthotist] 
+,[Prosthetist] 
+,[Sport and exercise psychologist]
+,[Therapeutic radiographer]
+) 
+)AS PT ')
+
+
+GO
+
+-- Test
+exec Usp_hee_vw_procdb
