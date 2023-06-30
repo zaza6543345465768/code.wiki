@@ -9,7 +9,7 @@ DROP VIEW IF EXISTS Registration_Entitlement_Pivot
 DROP VIEW IF EXISTS Registration_Modality_Pivot
 DROP VIEW IF EXISTS Entitlement_for_Application
 DROP VIEW IF EXISTS Modality_Profession
-DROP VIEW IF EXISTS Professions
+DROP VIEW IF EXISTS Profession
 
 GO
 
@@ -166,7 +166,7 @@ SELECT
 
 
 
-EXEC ('CREATE OR ALTER   VIEW [dbo].[Entitlement_for_Application]] As
+EXEC ('CREATE OR ALTER   VIEW [dbo].[Entitlement_for_Application] AS
 
 SELECT 
  hcpcreg_registration AS Registration_ID 
