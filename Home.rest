@@ -1,14 +1,3 @@
-Msg 102, Level 15, State 1, Line 1
-Incorrect syntax near 'dbo'.
-Msg 102, Level 15, State 1, Line 3
-Incorrect syntax near 'dbo'.
-Msg 102, Level 15, State 1, Line 1
-Incorrect syntax near 'dbo'.
-Msg 102, Level 15, State 1, Line 1
-Incorrect syntax near 'dbo'.
-Msg 102, Level 15, State 1, Line 3
-Incorrect syntax near 'dbo'.
-Msg 102, Level 15, State 1, Line 2
-Incorrect syntax near 'dbo'.
-Msg 102, Level 15, State 1, Line 1
-Incorrect syntax near 'dbo'.
+Top 19 = TOPN( 10, OfficeDoorReport, CALCULATE(SUM(OfficeDoorReport[OfficePresentCount])), DESC)
+
+The expression refers to multiple columns. Multiple columns cannot be converted to a scalar value.
