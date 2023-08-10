@@ -1,3 +1,4 @@
-Top 19 = TOPN( 10, OfficeDoorReport, CALCULATE(SUM(OfficeDoorReport[OfficePresentCount])), DESC)
-
-The expression refers to multiple columns. Multiple columns cannot be converted to a scalar value.
+Top 10 Office = CALCULATE([TotalOfficePresentCount],
+TOPN(
+   10, ALLSELECTED(StaffListDict[Full Name]),[TotalOfficePresentCount],DESC),
+VALUES(StaffListDict[Full Name]))
